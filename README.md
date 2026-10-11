@@ -113,7 +113,7 @@ Dự án được triển khai theo các giai đoạn chuẩn hóa trong quy tr�
 5. **Python Documentation**: *Tài liệu chính thức về ngôn ngữ lập trình Python và thư viện chuẩn.*  
    🔗 [https://www.python.org/doc/](https://www.python.org/doc/)
 6. **Docker Documentation**: *Tài liệu hướng dẫn đóng gói mã nguồn, thư viện và công cụ để triển khai ứng dụng nhất quán.*  
-   🔗 [https://docs.docker.com/](https://docs.docker.com/) *(Yêu cầu gốc: https://www.python.org/doc/)*
+   🔗 [https://docs.docker.com/](https://docs.docker.com/) 
 7. **Git Project Documentation**: *Tài liệu chính thức về hệ thống quản lý phiên bản mã nguồn Git.*  
    🔗 [https://git-scm.com/docs](https://git-scm.com/docs)
 
@@ -123,14 +123,14 @@ Dự án được triển khai theo các giai đoạn chuẩn hóa trong quy tr�
 ```bash
 # - Frontend: (port: 5173)
 cd frontend/src
-npm run dev #Chạy chương trình frontend
+npm run dev       #Chạy chương trình trong frontend
 
 # - Backend API: (port: 8000)
 cd backend
-py -m venv .venv
-.app\.venv\Scripts\activate
-py -m pip install fastapi uvicorn
-uvicorn app.main:app --reload #Chạy chương trình backend
+py -m venv .venv                    #Cài đặt thư mục .venv
+.venv\Scripts\activate              #Kích hoạt môi trường ảo
+py -m pip install fastapi uvicorn   #Tải các tài nguyên như FastAPI và uvicorn
+uvicorn app.main:app --reload       #Chạy chương trình trong backend
 
 
 ```
