@@ -4,6 +4,7 @@ from sqlalchemy.orm import func
 
 from app.db.base import Base
 
+
 class Account(Base):
     _tablename_ = "accounts"
 
@@ -14,8 +15,15 @@ class Account(Base):
     # Liên kết khóa ngoại
 
     # Tạo createdAt và updateAt
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
-    update_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    update_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
 
     # Mối liên kết
