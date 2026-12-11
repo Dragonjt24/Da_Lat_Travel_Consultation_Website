@@ -112,14 +112,14 @@ code {
   background: var(--code-bg);
 } */
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  font-family: Arial, Helvetica, sans-serif;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+:root { font-family: 'DM Sans', sans-serif; color: #24352e; background: #fbfaf6; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+#root { min-height: 100vh; }
+h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; }
+button, input, select, textarea { font: inherit; }
   
 
 

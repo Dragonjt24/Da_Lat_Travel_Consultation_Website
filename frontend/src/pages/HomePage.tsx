@@ -1,102 +1,99 @@
-import Button from '../components/ui/Button'
+import { useEffect, useState } from "react"
+import { getLocations } from "../services/locationService"
+import type { Location } from "../types/location"
 import LocationCard from '../components/tourism/LocationCard'
-
-const popularLocations = [
-    {
-        id: "1",
-        name: "Hồ Xuân Hương",
-        image: 
-            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-        address: "Đà Lạt, Lâm Đồng",
-        rating: 4.8,
-    },
-    {
-    id: "2",
-    name: "Thung Lũng Tình Yêu",
-    image:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
-    address: "Đà Lạt, Lâm Đồng",
-    rating: 4.7,
-  },
-  {
-    id: "3",
-    name: "Đồi Chè Cầu Đất",
-    image:
-      "https://images.unsplash.com/photo-1511497584788-876760111969",
-    address: "Xuân Trường, Đà Lạt",
-    rating: 4.9,
-  },
-]
+import { Link } from "react-router-dom"
 
 function HomePage() {
+  const [locations, setLocations] = useState<Location[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let isActive = true
+
+    async function loadLocations() {
+      try {
+        setIsLoading(true)
+        setError(null)
+        const data = await getLocations()
+
+        if (isActive) {
+          setLocations(data)
+        }
+      } catch (err) {
+        if (isActive) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Đã xảy ra lỗi khi tải dữ liệu",
+          )
+        }
+      } finally {
+        if (isActive) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadLocations()
+
+    return () => {
+      isActive = false
+    }
+  }, [])
+
   return (
     <div>
+      <section className="relative isolate overflow-hidden bg-[#173f35] text-white">
+        <img src="/images/location-placeholder.svg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102d27]/95 via-[#153c32]/80 to-transparent" />
+        <div className="mx-auto max-w-7xl px-6 py-20 md:py-28">
+          <span className="inline-flex rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm">Cẩm nang du lịch Đà Lạt</span>
+          <h1 className="mt-6 max-w-2xl text-5xl font-bold leading-tight text-white md:text-7xl">Chạm vào nhịp sống cao nguyên</h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-white/80">Khám phá những góc Đà Lạt nên thơ, tìm điểm đến hợp gu và lên kế hoạch cho chuyến đi của riêng bạn.</p>
+          <div className="mt-8 flex flex-wrap gap-3"><Link to="/locations" className="rounded-full bg-[#f1c879] px-6 py-3 font-semibold text-emerald-950 hover:bg-[#ffdc9e]">Khám phá địa điểm</Link><Link to="/ai" className="rounded-full border border-white/40 px-6 py-3 font-semibold text-white hover:bg-white/10">Lên lịch cùng AI</Link></div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-5 py-16 md:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-[.18em] text-emerald-700">Từ cơ sở dữ liệu</p><h2 className="mt-2 text-3xl font-bold">Địa điểm nổi bật tại Đà Lạt</h2></div><Link className="font-semibold text-emerald-800 hover:underline" to="/locations">Xem tất cả →</Link></div>
 
-      {/* Hero */}
-      <section className="bg-green-50">
-        <div className="mx-auto max-w-7xl px-6 py-24">
-
-          <div className="max-w-3xl">
-
-            <p className="mb-4 font-medium text-green-700">
-              KHÁM PHÁ ĐÀ LẠT
-            </p>
-
-            <h1 className="text-5xl font-bold tracking-tight text-gray-900">
-              Tìm kiếm hành trình
-              <br />
-              phù hợp với bạn
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-lg text-gray-600">
-              Khám phá địa điểm, món ăn và trải nghiệm
-              thú vị tại thành phố Đà Lạt.
-            </p>
-
-            <div className="mt-8 flex gap-4">
-              <Button>
-                Khám phá ngay
-              </Button>
-
-              <Button>
-                Tư vấn AI
-              </Button>
-            </div>
-
+  {isLoading ? (
+    <p className="text-gray-500">
+      Đang tải danh sách địa điểm...
+    </p>
+  ) : error ? (
+    <div className="rounded-lg bg-red-50 p-4 text-red-700">
+      <p>{error}</p>
+      <button
+        type="button"
+        className="mt-2 underline"
+        onClick={() => window.location.reload()}
+      >
+        Thử tải lại trang
+      </button>
+    </div>
+  ) : locations.length === 0 ? (
+    <p className="text-gray-500">
+      Chưa có địa điểm nào được công khai.
+    </p>
+  ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {locations.map((location) => (
+              <LocationCard
+                key={location.id}
+                name={location.name}
+                address={location.address}
+                image={location.image_url || "/images/location-placeholder.svg"}
+                description={location.description}
+                priceMin={location.price_min}
+                openingTime={location.opening_time}
+                rating={0}
+              />
+            ))}
           </div>
-
-        </div>
+        )}
       </section>
-
-      {/* Popular Locations */}
-      <section className="mx-auto max-w-7xl px-6 py-20">
-
-        <div className="mb-10">
-          <p className="font-medium text-green-600">
-            KHÁM PHÁ
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold">
-            Địa điểm nổi bật
-          </h2>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-          {popularLocations.map((location) => (
-            <LocationCard
-              key={location.id}
-              name={location.name}
-              image={location.image}
-              address={location.address}
-              rating={location.rating}
-            />
-          ))}
-
-        </div>
-
-      </section>
-
     </div>
   )
 }

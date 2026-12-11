@@ -1,39 +1,41 @@
-import Button from "../ui/Button"
+import { Link, NavLink, useNavigate } from "react-router-dom"
 
 function Navbar() {
   return (
-    <header className="border-b bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <header className="sticky top-0 z-30 border-b border-emerald-950/5 bg-[#fbfaf6]/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8">
 
-        <div className="text-xl font-bold text-green-700">
-          DalatTour
-        </div>
+        <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-emerald-950"><span className="grid size-9 place-items-center rounded-full bg-emerald-800 text-white">Đ</span>DaLat Travel</Link>
 
         <nav className="hidden items-center gap-8 md:flex">
-          <a href="#" className="text-gray-700 hover:text-green-600">
+          <NavLink to="/" className={({isActive})=>`text-sm font-medium transition hover:text-emerald-700 ${isActive?'text-emerald-800':''}`}>
             Trang chủ
-          </a>
+          </NavLink>
 
-          <a href="#" className="text-gray-700 hover:text-green-600">
+          <NavLink to="/locations" className={({isActive})=>`text-sm font-medium transition hover:text-emerald-700 ${isActive?'text-emerald-800':''}`}>
             Địa điểm
-          </a>
+          </NavLink>
 
-          <a href="#" className="text-gray-700 hover:text-green-600">
+          <NavLink to="/ai" className={({isActive})=>`text-sm font-medium transition hover:text-emerald-700 ${isActive?'text-emerald-800':''}`}>
             Tư vấn AI
-          </a>
+          </NavLink>
 
-          <a href="#" className="text-gray-700 hover:text-green-600">
+          <NavLink to="/plans" className={({isActive})=>`text-sm font-medium transition hover:text-emerald-700 ${isActive?'text-emerald-800':''}`}>
             Về chúng tôi
-          </a>
+          </NavLink>
         </nav>
 
-        <Button>
-          Đăng nhập
-        </Button>
+        <AuthAction />
 
       </div>
     </header>
   )
+}
+
+function AuthAction() {
+  const navigate = useNavigate()
+  const signedIn = Boolean(localStorage.getItem("access_token"))
+  return <button type="button" onClick={() => navigate(signedIn ? "/profile" : "/auth/login")} className="rounded-lg bg-green-700 px-5 py-2.5 font-medium text-white hover:bg-green-800">{signedIn ? "Tài khoản" : "Đăng nhập"}</button>
 }
 
 export default Navbar

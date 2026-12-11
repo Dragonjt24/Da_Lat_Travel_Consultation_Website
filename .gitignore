@@ -22,3 +22,44 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual Environment
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.docker.example
+backups/*
+!backups/.gitkeep
+
+# Allow example environment file
+!.env.example
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Upload files
+uploads/
+
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+backups/

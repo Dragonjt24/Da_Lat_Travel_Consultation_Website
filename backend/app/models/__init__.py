@@ -1,0 +1,43 @@
+"""Import all mappings into the shared registry."""
+
+from .entities import (
+    Account,
+    AccountRole,
+    RefreshTokenSession,
+    Administrator,
+    AIConsultation,
+    AIProposal,
+    BusinessType,
+    Location,
+    LocationImage,
+    LocationType,
+    LocationTypeMapping,
+    Plan,
+    PlanningDetail,
+    Preference,
+    Review,
+    Role,
+    Supplier,
+    Tourist,
+)
+
+__all__ = [
+    "AIConsultation",
+    "AIProposal",
+    "Account",
+    "AccountRole",
+    "RefreshTokenSession",
+    "Administrator",
+    "BusinessType",
+    "Location",
+    "LocationImage",
+    "LocationType",
+    "LocationTypeMapping",
+    "Plan",
+    "PlanningDetail",
+    "Preference",
+    "Review",
+    "Role",
+    "Supplier",
+    "Tourist",
+]

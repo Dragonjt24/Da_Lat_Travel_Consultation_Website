@@ -1,69 +1,102 @@
-from datetime import datetime, timedelta
+from datetime import datetime, time
 from decimal import Decimal
-from typing import Optional
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class LocationBase(BaseModel):
-    """Schema cơ bản cho địa điểm."""
+    name: str = Field(min_length=1, max_length=200)
+    address: str = Field(min_length=1)
+    description: str | None = None
+    price_min: Decimal | None = Field(default=None, ge=0)
+    price_max: Decimal | None = Field(default=None, ge=0)
+    latitude: Decimal | None = Field(default=None, ge=-90, le=90)
+    longitude: Decimal | None = Field(default=None, ge=-180, le=180)
+    opening_time: time | None = None
+    closing_time: time | None = None
+    phone: str | None = Field(default=None, max_length=30)
+    website_url: str | None = None
 
-    name: str = Field(..., min_length=1, max_length=255)
-    address: str
-    description: Optional[str] = None
-
-    price: Optional[Decimal] = None
-
-    open_time: Optional[timedelta] = Field(default=None, alias="openTime")
-    close_time: Optional[timedelta] = Field(default=None, alias="closeTime")
-
-    latitude: Optional[Decimal] = None
-    longitude: Optional[Decimal] = None
-
-    background_url: Optional[str] = Field(default=None, alias="backgroundUrl")
-    review_count: int = Field(default=0, ge=0, alias="reviewCount")
-
-    provider_id: int = Field(..., alias="providerId")
-
-    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+    @model_validator(mode="after")
+    def valid_prices(self):
+        if (
+            self.price_min is not None
+            and self.price_max is not None
+            and self.price_max < self.price_min
+        ):
+            raise ValueError("price_max must be at least price_min")
+        return self
 
 
 class LocationCreate(LocationBase):
-    """Schema cho tạo mới địa điểm."""
-
-    pass
+    supplier_id: UUID | None = None
 
 
 class LocationUpdate(BaseModel):
-    """Schema cho cập nhật địa điểm."""
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    address: str | None = None
+    description: str | None = None
+    price_min: Decimal | None = Field(default=None, ge=0)
+    price_max: Decimal | None = Field(default=None, ge=0)
+    latitude: Decimal | None = Field(default=None, ge=-90, le=90)
+    longitude: Decimal | None = Field(default=None, ge=-180, le=180)
+    opening_time: time | None = None
+    closing_time: time | None = None
+    phone: str | None = Field(default=None, max_length=30)
+    website_url: str | None = None
+    supplier_id: UUID | None = None
 
-    name: Optional[str] = Field(default=None, min_length=1, max_length=255)
-    address: Optional[str] = None
-    description: Optional[str] = None
-    price: Optional[Decimal] = None
-
-    open_time: Optional[timedelta] = Field(default=None, alias="openTime")
-    close_time: Optional[timedelta] = Field(default=None, alias="closeTime")
-
-    latitude: Optional[Decimal] = None
-    longitude: Optional[Decimal] = None
-
-    background_url: Optional[str] = Field(default=None, alias="backgroundUrl")
-    review_count: Optional[int] = Field(default=None, ge=0, alias="reviewCount")
-    provider_id: Optional[int] = Field(default=None, alias="providerId")
-
-    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+    @model_validator(mode="after")
+    def valid_prices(self):
+        if (
+            self.price_min is not None
+            and self.price_max is not None
+            and self.price_max < self.price_min
+        ):
+            raise ValueError("price_max must be at least price_min")
+        return self
 
 
 class LocationResponse(LocationBase):
-    """Schema trả về thông tin địa điểm."""
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    supplier_id: UUID | None
+    status: str
+    created_at: datetime
+    update_at: datetime = Field(
+        validation_alias="updated_at", serialization_alias="update_at"
+    )
+    image_url: str | None = None
 
-    id: int
-    created_at: Optional[datetime] = Field(default=None, alias="createdAt")
-    update_at: Optional[datetime] = Field(default=None, alias="updateAt")
+    @model_validator(mode="before")
+    @classmethod
+    def expose_primary_image(cls, value):
+        if isinstance(value, dict):
+            return value
+        images = getattr(value, "location_images", None) or []
+        primary = next((image for image in images if image.is_primary), None)
+        if primary is None and images:
+            primary = min(images, key=lambda image: image.display_order)
+        return {**{field: getattr(value, field, None) for field in cls.model_fields if field != "image_url"}, "image_url": primary.image_url if primary else None}
 
 
 class Location(LocationResponse):
-    """Schema trả về cho client."""
-
     pass
+
+
+class LocationImageCreate(BaseModel):
+    location_id: UUID
+    image_url: str = Field(min_length=1)
+    is_primary: bool = False
+    display_order: int = Field(default=0, ge=0)
+
+
+class LocationImageResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    location_id: UUID
+    image_url: str
+    is_primary: bool
+    display_order: int
+    created_at: datetime

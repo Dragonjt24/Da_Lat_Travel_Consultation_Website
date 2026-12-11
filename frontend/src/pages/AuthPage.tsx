@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "../styles/AuthPage.css";
+import { authApi } from "../services/apiClient";
 
 type AuthMode = "login" | "register";
 
@@ -15,20 +16,13 @@ export default function AuthPage() {
     }, [modeFromUrl]);
 
     const [mode, setMode] = useState<AuthMode>(initialMode);
+    const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [fullName,setFullName]=useState(""); const [confirmPassword,setConfirmPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
 
     const isLogin = mode === "login";
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        // TODO: Gọi API Python/FastAPI ở đây
-        // Nếu login thành công: navigate("/")
-        // Nếu register thành công: setMode("login")
-        if (isLogin) {
-            navigate("/");
-        } else {
-            setMode("login");
-        }
+        setError(""); if (!isLogin && password !== confirmPassword) { setError("Mật khẩu xác nhận không khớp."); return } setBusy(true); try { if(isLogin){const token=await authApi.login(email,password); localStorage.setItem("access_token",token.access_token);localStorage.setItem("refresh_token",token.refresh_token);navigate("/")}else{await authApi.register(email,password,fullName);setMode("login");setError("Đăng ký thành công. Vui lòng đăng nhập.")}} catch(err){setError(err instanceof Error?err.message:"Không thể kết nối API")} finally{setBusy(false)}
     };
 
     return (
@@ -79,7 +73,7 @@ export default function AuthPage() {
                                 <div className="auth-grid-2">
                                     <div className="field">
                                         <label>Họ</label>
-                                        <input type="text" placeholder="Nguyễn" />
+                                    <input type="text" placeholder="Nguyễn Văn A" value={fullName} onChange={e=>setFullName(e.target.value)} />
                                     </div>
                                     <div className="field">
                                         <label>Tên</label>
@@ -90,18 +84,18 @@ export default function AuthPage() {
 
                             <div className="field">
                                 <label>Email</label>
-                                <input type="email" placeholder="you@example.com" />
+                                <input type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} required />
                             </div>
 
                             <div className="field">
                                 <label>Mật khẩu</label>
-                                <input type="password" placeholder="Nhập mật khẩu" />
+                                <input type="password" placeholder="Nhập mật khẩu" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required />
                             </div>
 
                             {!isLogin && (
                                 <div className="field">
                                     <label>Xác nhận mật khẩu</label>
-                                    <input type="password" placeholder="Nhập lại mật khẩu" />
+                                        <input type="password" placeholder="Nhập lại mật khẩu" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required />
                                 </div>
                             )}
 
@@ -118,8 +112,8 @@ export default function AuthPage() {
                                 </div>
                             )}
 
-                            <button className="auth-submit" type="submit">
-                                {isLogin ? "Đăng nhập" : "Đăng ký"}
+                            {error&&<p role="alert" className="text-red-600">{error}</p>}<button className="auth-submit" type="submit" disabled={busy}>
+                                {busy?"Đang xử lý...":isLogin ? "Đăng nhập" : "Đăng ký"}
                             </button>
 
                             <div className="auth-switch">

@@ -1,5 +1,7 @@
-from sqlalchemy.orn import declarative_base
+"""Shared declarative registry, independent of engine configuration."""
 
-Base = declarative_base()
+from sqlalchemy.orm import DeclarativeBase
 
-# Import models for Alembic can scan metadata
+
+class Base(DeclarativeBase):
+    pass

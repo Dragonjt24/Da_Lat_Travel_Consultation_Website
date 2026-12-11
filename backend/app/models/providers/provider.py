@@ -1,16 +1,7 @@
-from sqlalchemy import Column, Integer, String, Text, Foreignkey, DateTime
-from sqlalchemy.orm import relationship
-from sqlalchemy.orm import func
+"""Compatibility import for the canonical Supplier mapping."""
 
-from app.db.base import Base
+from app.models.entities import Supplier
 
-class Provider(Base):
-    _tablename_ = "providers"
+Provider = Supplier
 
-    # Định nghĩa các thuộc tính
-
-    # Lưu đường dẫn url
-
-    # Liên kết khóa ngoại
-
-    # Mối liên kết
+__all__ = ["Provider", "Supplier"]
