@@ -1,12 +1,29 @@
 {
+  "name": "dalat-travel-consultation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "tsc -p frontend/tsconfig.app.json && vite build frontend --config frontend/vite.config.ts --outDir dist --emptyOutDir",
+    "start": "NODE_ENV=production tsx server.ts",
+    "lint": "oxlint frontend/src"
+  },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@types/express": "^5.0.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "express": "^5.3.0",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.89.0",
+    "oxlint": "^1.97.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.4",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   },
   "devDependencies": {
     "@types/node": "^22.20.3",

@@ -1,5 +1,3 @@
-"""Shared declarative registry, independent of engine configuration."""
-
 from sqlalchemy.orm import DeclarativeBase
 
 

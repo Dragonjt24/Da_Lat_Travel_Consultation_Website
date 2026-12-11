@@ -34,15 +34,24 @@ services:
       APP_ENV: ${APP_ENV:-production}
       DEBUG: ${DEBUG:-false}
       API_V1_PREFIX: ${API_V1_PREFIX:-/api/v1}
+      ADMIN_BOOTSTRAP_SECRET: ${ADMIN_BOOTSTRAP_SECRET:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_SUPPLIER_EMAIL: ${SEED_SUPPLIER_EMAIL:-}
+      SEED_SUPPLIER_PASSWORD: ${SEED_SUPPLIER_PASSWORD:-}
+      SEED_TOURIST_EMAIL: ${SEED_TOURIST_EMAIL:-}
+      SEED_TOURIST_PASSWORD: ${SEED_TOURIST_PASSWORD:-}
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       APIFY_API_TOKEN: ${APIFY_API_TOKEN:-}
-      MAPS_API_KEY: ${MAPS_API_KEY:-}
-      MAPS_BASE_URL: ${MAPS_BASE_URL:-}
-      WEATHER_API_KEY: ${WEATHER_API_KEY:-}
-      WEATHER_BASE_URL: ${WEATHER_BASE_URL:-}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/app/uploads}
       STORAGE_BUCKET: ${STORAGE_BUCKET:-}
       STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-}
       STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
       STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+    volumes:
+      - uploads_data:/app/uploads
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
     depends_on:
@@ -75,6 +84,8 @@ services:
 volumes:
   postgres_data:
     name: ${COMPOSE_PROJECT_NAME:-dalattravel}_postgres_data
+  uploads_data:
+    name: ${COMPOSE_PROJECT_NAME:-dalattravel}_uploads_data
 
 networks:
   app:

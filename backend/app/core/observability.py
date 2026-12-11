@@ -1,40 +1,25 @@
-"""Safe structured logging and request correlation context."""
-
-import json
+import contextvars
 import logging
 import time
-from contextvars import ContextVar
-from uuid import uuid4
+import uuid
 
-request_id_context: ContextVar[str] = ContextVar("request_id", default="-")
-
-
-class JsonFormatter(logging.Formatter):
-    def format(self, record: logging.LogRecord) -> str:
-        payload = {
-            "timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
-            "level": record.levelname,
-            "logger": record.name,
-            "message": record.getMessage(),
-            "request_id": request_id_context.get(),
-        }
-        if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
-        return json.dumps(payload, ensure_ascii=False)
+request_id_context: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "request_id", default="-"
+)
 
 
 def configure_logging() -> None:
-    handler = logging.StreamHandler()
-    handler.setFormatter(JsonFormatter())
-    root = logging.getLogger()
-    root.setLevel(logging.INFO)
-    root.handlers.clear()
-    root.addHandler(handler)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+    )
 
 
-def new_request_id(value: str | None) -> str:
-    return value or str(uuid4())
+def new_request_id(header_value: str | None = None) -> str:
+    if header_value and len(header_value) <= 64:
+        return header_value
+    return str(uuid.uuid4())
 
 
-def elapsed_ms(start: float) -> int:
-    return round((time.perf_counter() - start) * 1000)
+def elapsed_ms(started: float) -> float:
+    return round((time.perf_counter() - started) * 1000, 2)

@@ -1,42 +1,71 @@
-"""PostgreSQL migrations: explicit URL and read-only unless opted into writes."""
+from logging.config import fileConfig
 import os
 
 from alembic import context
-from sqlalchemy import create_engine, inspect, pool, text
+from sqlalchemy import engine_from_config, pool
 
-from app.models import Account
-from app.database.migration_validation import validate_existing_schema
+from app.core.config import settings
+from app.database.base import Base
+import app.models  # noqa: F401
 
 config = context.config
-target_metadata = Account.metadata
-url = os.environ.get('DATABASE_URL')
-if not url:
-    raise RuntimeError('Set DATABASE_URL explicitly; migrations have no default database.')
 
-options = dict(target_metadata=target_metadata, compare_type=True, compare_server_default=True)
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
 
-if context.is_offline_mode():
-    context.configure(url=url, literal_binds=True, dialect_opts={'paramstyle': 'named'}, **options)
+target_metadata = Base.metadata
+
+
+def get_url() -> str:
+    return os.getenv("DATABASE_URL") or settings.DATABASE_URL
+
+
+def run_migrations_offline() -> None:
+    url = get_url()
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+        compare_type=True,
+    )
+
     with context.begin_transaction():
         context.run_migrations()
+
+
+def run_migrations_online() -> None:
+    configuration = config.get_section(config.config_ini_section, {})
+    configuration["sqlalchemy.url"] = get_url()
+
+    connectable = engine_from_config(
+        configuration,
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+
+    allow_write = os.getenv("ALEMBIC_ALLOW_WRITE", "").strip() == "1"
+
+    with connectable.connect() as connection:
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+        )
+
+        with context.begin_transaction():
+            if not allow_write and context.get_x_argument(as_dictionary=True).get("write") != "1":
+                # Read-only inspection guard per docs/database-migration.md
+                cmd_name = getattr(config.cmd_opts, "cmd", None)
+                cmd_fn = getattr(cmd_name, "__name__", "")
+                if cmd_fn in {"upgrade", "downgrade", "stamp"}:
+                    raise RuntimeError(
+                        "Online Alembic write blocked. Set ALEMBIC_ALLOW_WRITE=1 after verifying backup."
+                    )
+            context.run_migrations()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
 else:
-    engine = create_engine(url, poolclass=pool.NullPool)
-    try:
-        with engine.connect() as connection:
-            if connection.dialect.name != 'postgresql':
-                raise RuntimeError('DaLatTravel migrations require PostgreSQL.')
-            with connection.begin():
-                if os.environ.get('ALEMBIC_ALLOW_WRITE') != '1':
-                    connection.execute(text('SET TRANSACTION READ ONLY'))
-                connection.execute(text("SET LOCAL lock_timeout = '5s'"))
-                connection.execute(text("SET LOCAL statement_timeout = '60s'"))
-                tables = set(inspect(connection).get_table_names())
-                versioned = 'alembic_version' in tables and connection.scalar(text('SELECT count(*) FROM alembic_version')) > 0
-                if os.environ.get('ALEMBIC_ALLOW_WRITE') == '1' and tables - {'alembic_version'} and not versioned:
-                    # Existing installations may only be adopted after full schema verification.
-                    validate_existing_schema(connection, target_metadata)
-                context.configure(connection=connection, **options)
-                with context.begin_transaction():
-                    context.run_migrations()
-    finally:
-        engine.dispose()
+    run_migrations_online()

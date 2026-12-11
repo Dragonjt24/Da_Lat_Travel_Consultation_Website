@@ -1,34 +1,61 @@
-import MainLayout from './layouts/MainLayout'
-import { Route, Routes } from "react-router-dom"; // Import các thành phần điều hướng của React Router.
-import HomePage from "./pages/HomePage"; // Import trang chủ của website.
-import AuthPage from "./pages/AuthPage"; // Import trang đăng nhập / đăng ký.
-import LocationsPage from "./pages/LocationsPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
-import AiPage from "./pages/AiPage";
+import { Route, Routes } from 'react-router-dom';
+import MainLayout from './layouts/MainLayout';
+import AdminPortalPage from './pages/AdminPortalPage';
+import AiPage from './pages/AiPage';
+import AuthPage from './pages/AuthPage';
+import BookmarksPage from './pages/BookmarksPage';
+import HomePage from './pages/HomePage';
+import LocationDetailPage from './pages/LocationDetailPage';
+import LocationsPage from './pages/LocationsPage';
+import PlaceholderPage from './pages/PlaceholderPage';
+import PlansPage from './pages/PlansPage';
+import ProfilePage from './pages/ProfilePage';
+import SupplierPortalPage from './pages/SupplierPortalPage';
 
-// Khai báo component App là điểm ghép toàn bộ route của ứng dụng.
 function App() {
-  return ( // Bắt đầu phần render giao diện.
+  return (
     <MainLayout>
-    <Routes> {/* Bọc toàn bộ các tuyến đường (route) của ứng dụng. */}
-
-      <Route path="/" element={<HomePage />} /> {/* Trang chủ khi vào root "/". */}
-
-      <Route path="/auth/:mode" element={<AuthPage />} /> {/* Hiển thị form theo mode: login hoặc register. */}
-      <Route path="/locations" element={<LocationsPage />} />
-      <Route path="/ai" element={<AiPage />} />
-      <Route path="/plans" element={<PlaceholderPage title="Lịch trình của tôi" description="Các lịch trình đã lưu sẽ hiển thị tại đây." />} />
-      <Route path="/profile" element={<PlaceholderPage title="Hồ sơ cá nhân" description="Quản lý thông tin tài khoản và sở thích du lịch." />} />
-      <Route path="/map" element={<PlaceholderPage title="Bản đồ Đà Lạt" description="Bản đồ sẽ hiển thị các địa điểm đã được cung cấp từ API." />} />
-      <Route path="/403" element={<PlaceholderPage title="403" description="Bạn không có quyền truy cập trang này." />} />
-      <Route path="/500" element={<PlaceholderPage title="500" description="Hệ thống tạm thời gặp sự cố." />} />
-
-      <Route path="*" element={<PlaceholderPage title="404" description="Không tìm thấy trang bạn yêu cầu." />} />
-
-    </Routes> // Kết thúc danh sách route.
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/auth/:mode" element={<AuthPage />} />
+        <Route path="/locations" element={<LocationsPage />} />
+        <Route path="/locations/:locationId" element={<LocationDetailPage />} />
+        <Route path="/ai" element={<AiPage />} />
+        <Route path="/plans" element={<PlansPage />} />
+        <Route path="/bookmarks" element={<BookmarksPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/supplier" element={<SupplierPortalPage />} />
+        <Route path="/admin" element={<AdminPortalPage />} />
+        <Route
+          path="/403"
+          element={
+            <PlaceholderPage
+              title="403 · Không có quyền truy cập"
+              description="Tài khoản của bạn không có quyền thực hiện thao tác hoặc truy cập trang này."
+            />
+          }
+        />
+        <Route
+          path="/500"
+          element={
+            <PlaceholderPage
+              title="500 · Sự cố hệ thống"
+              description="Hệ thống tạm thời gặp sự cố. Vui lòng thử lại sau."
+            />
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <PlaceholderPage
+              title="404 · Không tìm thấy trang"
+              description="Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi."
+            />
+          }
+        />
+      </Routes>
     </MainLayout>
-  ); // Kết thúc return.
-} // Kết thúc component App.
+  );
+}
 
-export default App
-
+export default App;

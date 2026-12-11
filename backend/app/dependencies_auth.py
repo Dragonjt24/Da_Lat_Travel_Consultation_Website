@@ -4,34 +4,77 @@ from uuid import UUID
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
-from app.core.jwt import TokenError, decode_bearer_token
+from app.core.jwt import TokenError, decode_token
 from app.dependencies import get_auth_service
+from app.models import Account
 from app.services.auth import AuthService
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
-AuthDependency = Annotated[AuthService, Depends(get_auth_service)]
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=True)
+optional_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
 
 def get_current_account_id(token: Annotated[str, Depends(oauth2_scheme)]) -> UUID:
     try:
-        return decode_bearer_token(token)
-    except TokenError as error:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access token") from error
+        payload = decode_token(token, "access")
+        return UUID(str(payload["sub"]))
+    except (TokenError, ValueError, KeyError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token xác thực không hợp lệ hoặc đã hết hạn",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from None
 
 
-CurrentAccountId = Annotated[UUID, Depends(get_current_account_id)]
+def get_current_account(
+    account_id: Annotated[UUID, Depends(get_current_account_id)],
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+    token: Annotated[str, Depends(oauth2_scheme)],
+) -> Account:
+    payload = decode_token(token, "access")
+    account = auth_service.current_user(account_id)
+    if int(payload.get("ver", -1)) != account.token_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Phiên đăng nhập đã bị vô hiệu hóa",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return account
 
 
-def require_roles(*required: str):
-    def dependency(account_id: CurrentAccountId, service: AuthDependency) -> UUID:
-        account = service.current_user(account_id)
-        roles = {role.name for role in account.roles}
-        if not roles.intersection(required):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
-        return account_id
+def get_optional_account(
+    token: Annotated[str | None, Depends(optional_oauth2_scheme)],
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+) -> Account | None:
+    if not token:
+        return None
+    try:
+        payload = decode_token(token, "access")
+        account = auth_service.current_user(UUID(str(payload["sub"])))
+        if int(payload.get("ver", -1)) != account.token_version:
+            return None
+        return account
+    except Exception:
+        return None
+
+
+def require_roles(*required_roles: str):
+    def dependency(
+        account: Annotated[Account, Depends(get_current_account)],
+    ) -> Account:
+        user_roles = {r.name for r in account.roles}
+        if not any(role in user_roles for role in required_roles):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Bạn không có quyền truy cập chức năng này",
+            )
+        return account
+
     return dependency
 
 
-AdminAccount = Annotated[UUID, Depends(require_roles("ADMIN"))]
-ProviderAccount = Annotated[UUID, Depends(require_roles("PROVIDER", "ADMIN"))]
-TouristAccount = Annotated[UUID, Depends(require_roles("TOURIST", "ADMIN"))]
+CurrentAccountId = Annotated[UUID, Depends(get_current_account_id)]
+CurrentAccount = Annotated[Account, Depends(get_current_account)]
+OptionalAccount = Annotated[Account | None, Depends(get_optional_account)]
+TouristAccount = Annotated[Account, Depends(require_roles("TOURIST", "ADMIN"))]
+SupplierAccount = Annotated[Account, Depends(require_roles("SUPPLIER", "ADMIN"))]
+AdminAccount = Annotated[Account, Depends(require_roles("ADMIN"))]

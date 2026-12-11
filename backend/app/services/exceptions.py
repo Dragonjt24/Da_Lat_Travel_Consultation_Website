@@ -1,29 +1,32 @@
-class ServiceError(Exception):
-    """Base class for domain errors, independent of HTTP."""
-
-
-class LocationNotFoundError(ServiceError):
-    def __init__(self, location_id):
-        super().__init__(f"Location {location_id} was not found")
-        self.location_id = location_id
-
-
-class InvalidLocationFilterError(ServiceError):
+class DomainError(Exception):
     pass
 
 
-class ConflictError(ServiceError):
+class ConflictError(DomainError):
     pass
 
 
-class UnauthorizedError(ServiceError):
+class UnauthorizedError(DomainError):
     pass
 
 
-class ForbiddenError(ServiceError):
+class ForbiddenError(DomainError):
+    pass
+
+
+class NotFoundError(DomainError):
+    pass
+
+
+class LocationNotFoundError(NotFoundError):
+    def __init__(self, location_id: object = "") -> None:
+        super().__init__(f"Location not found: {location_id}")
+
+
+class InvalidLocationFilterError(DomainError):
     pass
 
 
 class OwnershipError(ForbiddenError):
-    def __init__(self, resource: str = "resource"):
-        super().__init__(f"Actor does not own this {resource}")
+    def __init__(self, resource: str = "resource") -> None:
+        super().__init__(f"Bạn không có quyền thao tác trên {resource} này")
